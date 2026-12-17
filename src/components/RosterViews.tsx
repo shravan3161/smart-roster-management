@@ -36,11 +36,16 @@ export function RosterViews({
 }: RosterViewsProps) {
   const [search, setSearch] = useState('');
   const [selectedPodId, setSelectedPodId] = useState<string>('ALL');
+  const [weekFilter, setWeekFilter] = useState<'ALL' | 0 | 1 | 2 | 3 | 4>('ALL');
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>(
     dataset.employees[4]?.id ?? dataset.employees[0]?.id ?? ''
   );
 
-  const dates = useMemo(() => getMonthDates(roster.month), [roster.month]);
+  const allDates = useMemo(() => getMonthDates(roster.month), [roster.month]);
+  const dates = useMemo(() => {
+    if (weekFilter === 'ALL') return allDates;
+    return allDates.slice(weekFilter * 7, (weekFilter + 1) * 7);
+  }, [allDates, weekFilter]);
   const holidayMap = useMemo(
     () => new Map(dataset.holidays.map((h) => [h.date, h.name])),
     [dataset.holidays]
@@ -78,6 +83,31 @@ export function RosterViews({
     }
     return map;
   }, [roster.coverage]);
+
+  const renderWeekControls = () => (
+    <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
+      {[
+        { id: 'ALL' as const, label: 'Full Month' },
+        { id: 0 as const, label: 'W1' },
+        { id: 1 as const, label: 'W2' },
+        { id: 2 as const, label: 'W3' },
+        { id: 3 as const, label: 'W4' },
+        { id: 4 as const, label: 'W5' },
+      ].map((w) => (
+        <button
+          key={String(w.id)}
+          onClick={() => setWeekFilter(w.id)}
+          className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
+            weekFilter === w.id
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          {w.label}
+        </button>
+      ))}
+    </div>
+  );
 
   const renderDateHeaders = () =>
     dates.map((d) => {
@@ -174,7 +204,7 @@ export function RosterViews({
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
               <input
@@ -182,13 +212,13 @@ export function RosterViews({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search employee..."
-                className="rounded-lg border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none"
+                className="rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none"
               />
             </div>
             <select
               value={selectedPodId}
               onChange={(e) => setSelectedPodId(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
             >
               <option value="ALL">All Pods ({dataset.employees.length})</option>
               {dataset.pods.map((p) => (
@@ -197,10 +227,15 @@ export function RosterViews({
                 </option>
               ))}
             </select>
+            {renderWeekControls()}
           </div>
-          <p className="text-xs text-slate-500">
-            Click any cell to edit shift or reassign brand coverage
-          </p>
+          <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500">
+            <span><strong className="text-emerald-700">W</strong> Working</span>
+            <span><strong className="text-slate-500">WO</strong> Off</span>
+            <span><strong className="text-sky-600">PH</strong> Holiday</span>
+            <span><strong className="text-amber-700">LV</strong> Leave</span>
+            <span><strong className="text-purple-700">CO</strong> Comp-Off</span>
+          </div>
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -276,15 +311,18 @@ export function RosterViews({
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search brand..."
-              className="rounded-lg border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search brand..."
+                className="rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none"
+              />
+            </div>
+            {renderWeekControls()}
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-600">
             <span className="inline-flex items-center gap-1">

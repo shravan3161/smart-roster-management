@@ -314,59 +314,63 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 sm:px-6 py-5 space-y-5">
-        {/* KPI Summary Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">Operations Scale</p>
-            <p className="mt-1 text-xl font-bold text-slate-900">
-              {dataset.employees.length} Employees
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {dataset.brands.length} Brands • {dataset.pods.length} Pods
-            </p>
+      <main className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4 space-y-4">
+        {/* Compact KPI Summary Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-slate-500">Operations Scale</p>
+            <div className="mt-0.5 flex items-baseline gap-2">
+              <span className="text-lg font-bold text-slate-900">
+                {dataset.employees.length} Staff
+              </span>
+              <span className="text-xs text-slate-500">
+                {dataset.brands.length} Brands • {dataset.pods.length} Pods
+              </span>
+            </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">Client Coverage Rate</p>
-            <p className="mt-1 text-xl font-bold text-emerald-600">
-              {roster.stats.coveragePercent}%
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {roster.stats.coveredSlots} / {roster.stats.totalRequiredSlots} required slots covered
-            </p>
+          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-slate-500">Client Coverage</p>
+            <div className="mt-0.5 flex items-baseline gap-2">
+              <span className="text-lg font-bold text-emerald-600">
+                {roster.stats.coveragePercent}%
+              </span>
+              <span className="text-xs text-slate-500">
+                {roster.stats.coveredSlots}/{roster.stats.totalRequiredSlots} slots
+              </span>
+            </div>
           </div>
 
           <button
             onClick={() => setConflictsOpen(true)}
-            className="text-left rounded-xl border border-rose-200 bg-rose-50/50 p-4 shadow-sm transition hover:bg-rose-50"
+            className="text-left rounded-lg border border-rose-200 bg-rose-50/60 px-3.5 py-2.5 transition hover:bg-rose-50"
           >
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-rose-700">Critical Conflicts</p>
-              <ShieldAlert className="h-4 w-4 text-rose-600" />
+              <p className="text-[11px] font-medium text-rose-700">Critical Conflicts</p>
+              <ShieldAlert className="h-3.5 w-3.5 text-rose-600" />
             </div>
-            <p className="mt-1 text-xl font-bold text-rose-700">
-              {roster.stats.criticalConflicts}
-            </p>
-            <p className="mt-0.5 text-xs text-rose-600">
-              Click to inspect & assign backups
-            </p>
+            <div className="mt-0.5 flex items-baseline gap-2">
+              <span className="text-lg font-bold text-rose-700">
+                {roster.stats.criticalConflicts}
+              </span>
+              <span className="text-xs text-rose-600">Inspect & resolve</span>
+            </div>
           </button>
 
           <button
             onClick={() => setConflictsOpen(true)}
-            className="text-left rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm transition hover:bg-amber-50"
+            className="text-left rounded-lg border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 transition hover:bg-amber-50"
           >
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-amber-800">Warnings & Overrides</p>
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <p className="text-[11px] font-medium text-amber-800">Warnings & Overrides</p>
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
             </div>
-            <p className="mt-1 text-xl font-bold text-amber-800">
-              {roster.stats.warnings}
-            </p>
-            <p className="mt-0.5 text-xs text-amber-700">
-              Preference shifts & load alerts
-            </p>
+            <div className="mt-0.5 flex items-baseline gap-2">
+              <span className="text-lg font-bold text-amber-800">
+                {roster.stats.warnings}
+              </span>
+              <span className="text-xs text-amber-700">Preference shifts</span>
+            </div>
           </button>
         </div>
 
