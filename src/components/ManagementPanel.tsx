@@ -25,7 +25,7 @@ export function ManagementPanel({
 
   // New Employee form
   const [empName, setEmpName] = useState('');
-  const [empRole, setEmpRole] = useState('CX Specialist');
+  const [empRole] = useState('CX Specialist');
   const [empPodId, setEmpPodId] = useState(dataset.pods[0]?.id ?? '');
   const [empPattern, setEmpPattern] = useState<WeeklyOffPattern>('FIXED');
   const [empOffDay, setEmpOffDay] = useState(0);

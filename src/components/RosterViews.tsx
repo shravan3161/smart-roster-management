@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type {
+  BrandDayCoverage,
   Employee,
   GeneratedRoster,
   RosterDataset,
@@ -71,7 +72,7 @@ export function RosterViews({
   }, [roster.conflicts]);
 
   const coverageMap = useMemo(() => {
-    const map = new Map<string, (typeof roster.coverage)[number]>();
+    const map = new Map<string, BrandDayCoverage>();
     for (const cov of roster.coverage) {
       map.set(`${cov.date}::${cov.brandId}::${cov.processId}`, cov);
     }

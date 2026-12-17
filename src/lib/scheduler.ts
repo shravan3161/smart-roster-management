@@ -561,6 +561,9 @@ export function applyBackupAssignment(
     (w) => w.brandId === brandId && w.processId === processId
   );
 
+  const brandName =
+    dataset.brands.find((b) => b.id === brandId)?.name ?? brandId;
+
   updatedEntries[key] = {
     date: dateStr,
     employeeId,
@@ -569,7 +572,7 @@ export function applyBackupAssignment(
       ? currentWork
       : [...currentWork, { brandId, processId }],
     isManualOverride: true,
-    note: `Assigned as backup coverage for ${brandId}`,
+    note: `Assigned as backup coverage for ${brandName}`,
   };
 
   return validateRoster(dataset, roster.month, updatedEntries);

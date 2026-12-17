@@ -59,25 +59,32 @@ export default function HomePage() {
 
   // Load saved state on mount
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          dataset: RosterDataset;
-          month: string;
-          roster: GeneratedRoster;
-        };
-        if (parsed.dataset && parsed.roster && parsed.month) {
-          setDataset(parsed.dataset);
-          setMonth(parsed.month);
-          setRoster(parsed.roster);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            dataset: RosterDataset;
+            month: string;
+            roster: GeneratedRoster;
+          };
+          if (parsed.dataset && parsed.roster && parsed.month) {
+            setDataset(parsed.dataset);
+            setMonth(parsed.month);
+            setRoster(parsed.roster);
+          }
         }
+      } catch {
+        // Ignore storage errors
+      } finally {
+        setHydrated(true);
       }
-    } catch {
-      // Ignore storage errors
-    } finally {
-      setHydrated(true);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Persist changes
@@ -106,7 +113,23 @@ export default function HomePage() {
 
   const handleUpdateDataset = (nextDataset: RosterDataset) => {
     setDataset(nextDataset);
-    const revalidated = validateRoster(nextDataset, month, roster.entries);
+    const nextEntries = { ...roster.entries };
+    const dates = getMonthDates(month);
+    for (const emp of nextDataset.employees) {
+      for (const d of dates) {
+        const k = entryKey(d, emp.id);
+        if (!nextEntries[k]) {
+          nextEntries[k] = {
+            date: d,
+            employeeId: emp.id,
+            status: 'WORKING',
+            assignedWork: [],
+            isManualOverride: false,
+          };
+        }
+      }
+    }
+    const revalidated = validateRoster(nextDataset, month, nextEntries);
     setRoster(revalidated);
   };
 
@@ -422,13 +445,15 @@ export default function HomePage() {
         onApplyBackup={handleApplyBackup}
       />
 
-      <SimulateChangeModal
-        open={simulateOpen}
-        onClose={() => setSimulateOpen(false)}
-        dataset={dataset}
-        month={month}
-        onApplyChange={handleSimulateChange}
-      />
+      {simulateOpen && (
+        <SimulateChangeModal
+          open={simulateOpen}
+          onClose={() => setSimulateOpen(false)}
+          dataset={dataset}
+          month={month}
+          onApplyChange={handleSimulateChange}
+        />
+      )}
 
       {editingCell && (
         <CellEditModal
